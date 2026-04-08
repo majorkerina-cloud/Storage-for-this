@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fading Double</title>
+  <style>
+    :root {
+      --bg: #0f1220;
+      --panel: #171b2e;
+      --panel2: #202744;
+      --text: #eef2ff;
+      --muted: #b8c1e6;
+      --accent: #7dd3fc;
+      --accent2: #c084fc;
+      --good: #86efac;
+      --bad: #fca5a5;
+      --gold: #fde68a;
+      --border: rgba(255,255,255,0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1c2548 0%, var(--bg) 48%, #090b12 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      letter-spacing: 0.01em;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 18px;
+    }
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.25);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 16px 0 18px;
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+    .value {
+      font-size: clamp(1.15rem, 2vw, 1.55rem);
+      font-weight: 700;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.2s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .primary { background: linear-gradient(135deg, var(--accent), #60a5fa); color: #051423; }
+    .secondary { background: linear-gradient(135deg, var(--gold), #fca5a5); color: #2f1300; }
+    .ghost { background: #2a335b; color: var(--text); }
+    .note {
+      background: rgba(125,211,252,0.08);
+      border: 1px solid rgba(125,211,252,0.2);
+      color: #d9f4ff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+    .log {
+      background: #0c1020;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 280px;
+      max-height: 420px;
+      overflow: auto;
+      line-height: 1.42;
+      font-size: 0.95rem;
+    }
+    .entry {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .entry:last-child { border-bottom: 0; }
+    .success { color: var(--good); }
+    .fail { color: var(--bad); }
+    .cash { color: var(--gold); }
+    .small {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .analysis-box {
+      background: var(--panel2);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      margin-top: 12px;
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    input[type="range"] {
+      width: min(360px, 100%);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .pill {
+      display: inline-block;
+      font-size: 0.84rem;
+      padding: 6px 10px;
+      background: rgba(192,132,252,0.14);
+      border: 1px solid rgba(192,132,252,0.22);
+      border-radius: 999px;
+      color: #eedbff;
+      margin-bottom: 10px;
+    }
+    .footer {
+      color: var(--muted);
+      margin-top: 16px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    @media (max-width: 850px) {
+      .grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Fading Double</h1>
+    <div class="subtitle">
+      Start with <strong>$1</strong>. Each successful attempt doubles your money, but the next attempt gets 1% less likely.<br>
+      Round 1 is 99%, round 2 is 98%, round 3 is 97%, and so on.
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="pill">Playable version</div>
+        <div class="stats">
+          <div class="stat">
+            <div class="label">Current money</div>
+            <div class="value" id="money">$1</div>
+          </div>
+          <div class="stat">
+            <div class="label">Next round</div>
+            <div class="value" id="round">1</div>
+          </div>
+          <div class="stat">
+            <div class="label">Success chance</div>
+            <div class="value" id="chance">99%</div>
+          </div>
+          <div class="stat">
+            <div class="label">Best streak</div>
+            <div class="value" id="best">0</div>
+          </div>
+        </div>
+
+        <div class="note" id="statusNote">
+          You’re standing on the first square of a very rude staircase. Press <strong>Try to Double</strong> if you want to risk the whole stack.
+        </div>
+
+        <div class="controls">
+          <button class="primary" id="doubleBtn">Try to Double</button>
+          <button class="secondary" id="cashBtn">Cash Out</button>
+          <button class="ghost" id="resetBtn">Reset Run</button>
+        </div>
+
+        <div class="log" id="log"></div>
+
+        <div class="footer">
+          Rule note: if you fail a round, that run ends at <strong>$0</strong>. Cashing out ends the run and banks your current amount.
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="pill">Test the math</div>
+        <div class="small">
+          Pick a round and this panel shows what happens if you always stop exactly there.
+          That means you keep pushing until that target round, then cash out immediately if you survive.
+        </div>
+
+        <div class="analysis-box">
+          <div class="row">
+            <label for="target"><strong>Cash-out target:</strong></label>
+            <input type="range" id="target" min="1" max="99" value="10" />
+            <strong id="targetLabel">10</strong>
+          </div>
+          <div class="small" id="analysisText"></div>
+          <div class="row" style="margin-top:14px;">
+            <button class="ghost" id="simBtn">Simulate 10,000 runs</button>
+          </div>
+          <div class="small" id="simText"></div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Interesting point</th>
+              <th>What it means</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Rounds 49 and 50</td>
+              <td>They tie for peak expected value in this exact setup.</td>
+            </tr>
+            <tr>
+              <td>Round 99</td>
+              <td>The last possible attempt is only 1% likely.</td>
+            </tr>
+            <tr>
+              <td>After round 99</td>
+              <td>No next round remains, because the chance would drop to 0%.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="footer">
+          Formula for stopping at round <em>n</em>: payout = <strong>2<sup>n</sup></strong>, success chance = <strong>0.99 × 0.98 × ... × (1 - n/100)</strong>.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    let money = 1;
+    let round = 1;
+    let best = 0;
+    let active = true;
+
+    const moneyEl = document.getElementById('money');
+    const roundEl = document.getElementById('round');
+    const chanceEl = document.getElementById('chance');
+    const bestEl = document.getElementById('best');
+    const logEl = document.getElementById('log');
+    const statusNote = document.getElementById('statusNote');
+    const doubleBtn = document.getElementById('doubleBtn');
+    const cashBtn = document.getElementById('cashBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const target = document.getElementById('target');
+    const targetLabel = document.getElementById('targetLabel');
+    const analysisText = document.getElementById('analysisText');
+    const simBtn = document.getElementById('simBtn');
+    const simText = document.getElementById('simText');
+
+    function pctForRound(r) {
+      return Math.max(0, 100 - r);
+    }
+
+    function formatMoney(n) {
+      if (n < 1e9) return '$' + n.toLocaleString();
+      return '$' + n.toExponential(4);
+    }
+
+    function addLog(html) {
+      const div = document.createElement('div');
+      div.className = 'entry';
+      div.innerHTML = html;
+      logEl.prepend(div);
+    }
+
+    function updateUI() {
+      moneyEl.textContent = formatMoney(money);
+      roundEl.textContent = round <= 99 ? String(round) : 'done';
+      chanceEl.textContent = round <= 99 ? pctForRound(round) + '%' : '0%';
+      bestEl.textContent = String(best);
+      doubleBtn.disabled = !active || round > 99;
+      cashBtn.disabled = !active;
+      if (active && round <= 99) {
+        statusNote.innerHTML = `Round <strong>${round}</strong> is waiting. Success chance: <strong>${pctForRound(round)}%</strong>. Current stake: <strong>${formatMoney(money)}</strong>.`;
+      } else if (!active) {
+        statusNote.innerHTML = 'This run is over. Reset to start again from $1.';
+      } else {
+        statusNote.innerHTML = 'You survived all available rounds. There is nothing left to risk.';
+      }
+    }
+
+    function tryDouble() {
+      if (!active || round > 99) return;
+      const chance = pctForRound(round) / 100;
+      const roll = Math.random();
+      if (roll < chance) {
+        money *= 2;
+        best = Math.max(best, round);
+        addLog(`<span class="success">Success</span> on round <strong>${round}</strong> at ${Math.round(chance*100)}%. You now have <strong>${formatMoney(money)}</strong>.`);
+        round += 1;
+        if (round > 99) {
+          active = false;
+          addLog(`<span class="cash">Legendary finish</span>. You cleared every available round and ended with <strong>${formatMoney(money)}</strong>.`);
+        }
+      } else {
+        addLog(`<span class="fail">Failure</span> on round <strong>${round}</strong> at ${Math.round(chance*100)}%. The run collapses to <strong>$0</strong>.`);
+        money = 0;
+        active = false;
+      }
+      updateUI();
+    }
+
+    function cashOut() {
+      if (!active) return;
+      addLog(`<span class="cash">Cash out</span> after surviving ${round - 1} round${round - 1 === 1 ? '' : 's'}. You bank <strong>${formatMoney(money)}</strong>.`);
+      active = false;
+      updateUI();
+    }
+
+    function resetRun() {
+      money = 1;
+      round = 1;
+      active = true;
+      addLog(`New run started at <strong>$1</strong>.`);
+      updateUI();
+    }
+
+    function theoretical(targetRound) {
+      let successProb = 1;
+      for (let r = 1; r <= targetRound; r++) {
+        successProb *= pctForRound(r) / 100;
+      }
+      const payout = Math.pow(2, targetRound);
+      const expected = payout * successProb;
+      return { successProb, payout, expected };
+    }
+
+    function renderAnalysis() {
+      const n = Number(target.value);
+      targetLabel.textContent = n;
+      const t = theoretical(n);
+      analysisText.innerHTML = `
+        If you always stop at <strong>round ${n}</strong>, your success chance is
+        <strong>${(t.successProb * 100).toExponential(4)}%</strong>, your payout on success is
+        <strong>${formatMoney(t.payout)}</strong>, and the theoretical expected value is
+        <strong>${formatMoney(t.expected)}</strong>.
+      `;
+    }
+
+    function simulateTarget() {
+      const n = Number(target.value);
+      const runs = 10000;
+      let total = 0;
+      let wins = 0;
+      for (let i = 0; i < runs; i++) {
+        let alive = true;
+        for (let r = 1; r <= n; r++) {
+          if (Math.random() >= pctForRound(r) / 100) {
+            alive = false;
+            break;
+          }
+        }
+        if (alive) {
+          wins += 1;
+          total += Math.pow(2, n);
+        }
+      }
+      const avg = total / runs;
+      simText.innerHTML = `Simulation for stopping at round <strong>${n}</strong>: <strong>${wins}</strong> wins out of <strong>${runs.toLocaleString()}</strong> runs, average payout <strong>${formatMoney(avg)}</strong>.`;
+    }
+
+    doubleBtn.addEventListener('click', tryDouble);
+    cashBtn.addEventListener('click', cashOut);
+    resetBtn.addEventListener('click', resetRun);
+    target.addEventListener('input', renderAnalysis);
+    simBtn.addEventListener('click', simulateTarget);
+
+    addLog('New run started at <strong>$1</strong>.');
+    renderAnalysis();
+    updateUI();
+  </script>
+</body>
+</html>
